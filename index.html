@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>⚪ Ollie - puppy training plan</title>
-<meta name="claude:search" content="A step-by-step puppy training plan for a dog named Ollie, in a quiet, minimal layout. The home screen has four section squares: every day, before the first session, commands, and problem fixes. A section lists its lessons in order. A lesson page has its video clips, a toggle between a timed outline and the training steps, and round boxes to check off clips watched and milestones reached. Dog training checklist, puppy obedience tracker.">
+<meta name="claude:search" content="A step-by-step puppy training plan for a dog named Ollie, in a quiet, minimal layout. The home screen has four section squares: every day, before the first session, commands, and problem fixes. A section lists its lessons in order. A lesson page has a Done button at the top right, its video clips, a toggle between a timed outline and the training steps, and round boxes to check off clips watched and milestones reached. Dog training checklist, puppy obedience tracker.">
 <style>
 /* Design plan: remove until only the work is left. System type (San Francisco on Apple devices), two greys and one copper accent
    that appears only on what is current: the next lesson, the line that is playing, the way back. Surfaces instead of borders. */
@@ -30,7 +30,9 @@ a{color:inherit;text-decoration:none}
 
 /* the way back */
 .top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
-.topin{max-width:680px;margin:0 auto;padding:0 12px;height:48px;display:flex;align-items:center}
+.topin{max-width:680px;margin:0 auto;padding:0 20px 0 12px;height:48px;display:flex;align-items:center;justify-content:space-between}
+.donebtn{display:inline-flex;align-items:center;gap:8px;height:44px;font-size:17px}
+.donebtn[aria-pressed="true"]{color:var(--muted)}
 .back{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 8px 0 0;font-size:17px;color:var(--accent)}
 .back svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
@@ -134,6 +136,7 @@ a{color:inherit;text-decoration:none}
 <body>
 <div class="top" id="top" hidden><div class="topin">
   <a class="back" id="back" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="backlab"></span></a>
+  <button type="button" class="donebtn" id="donebtn" aria-pressed="false" hidden><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Done</span></button>
 </div></div>
 <div class="wrap" id="app"></div>
 
@@ -259,9 +262,12 @@ function byId(id){ for (var i=0;i<FLAT.length;i++) if (FLAT[i].id===id) return F
 function stageById(id){ for (var i=0;i<STAGES.length;i++) if (STAGES[i].sec.id===id) return STAGES[i]; return null; }
 function keysOf(l){ return l.cl.map(function(c){ return c.key; }).concat((l.levels||[]).map(function(_,i){ return l.id+"-"+i; })); }
 function count(l){ return keysOf(l).filter(function(k){ return done[k]; }).length; }
+/* A lesson is done when its Done button is on, or when every box in it is checked. */
+function flagged(l){ return !!done["d-" + l.id]; }
+function lessonDone(l){ var tot = keysOf(l).length; return flagged(l) || (tot > 0 && count(l) === tot); }
 function nextLesson(){
   /* The daily routines never finish in a day, so the pointer starts at Gear. */
-  for (var i=0;i<FLAT.length;i++){ var l=FLAT[i]; if (l.stage===STAGES[0]) continue; if (count(l)<keysOf(l).length) return l; }
+  for (var i=0;i<FLAT.length;i++){ var l=FLAT[i]; if (l.stage===STAGES[0]) continue; if (!lessonDone(l)) return l; }
   return null;
 }
 
@@ -307,6 +313,12 @@ function refreshChecks(){
     else { var c = b.closest(".cl"); if (c) c.classList.toggle("watched", on); }
   });
   if (first) first.classList.add("now");
+  paintDone();
+}
+function paintDone(){
+  var b = document.getElementById("donebtn"); if (!b) return;
+  b.hidden = !current;
+  if (current) b.setAttribute("aria-pressed", flagged(current));
 }
 
 /* ---------- WHERE THE CLIPS PLAY ----------
@@ -445,6 +457,12 @@ function setNav(backTo, label){
   if (backTo != null) { $("back").setAttribute("href", "#" + backTo); $("backlab").textContent = label; }
   document.documentElement.style.setProperty("--navh", ($("top").hidden ? 0 : $("top").offsetHeight) + "px");
 }
+$("donebtn").addEventListener("click", function(){
+  if (!current) return;
+  var on = !flagged(current);
+  if (on) current.cl.forEach(function(c){ if (!done[c.key]) { done[c.key] = true; push(c.key, true); } });
+  setDone("d-" + current.id, on);
+});
 
 /* ---------- VIEWS ---------- */
 var ICON = {
@@ -472,7 +490,7 @@ function homeView(){
   h += '<div class="grid">';
   STAGES.forEach(function(s){
     var n = 0, tot = 0;
-    s.lessons.forEach(function(l){ n += count(l); tot += keysOf(l).length; });
+    s.lessons.forEach(function(l){ var t = keysOf(l).length || 1; n += lessonDone(l) ? t : count(l); tot += t; });
     h += '<a class="tile" href="#' + s.sec.id + '">' +
          '<span class="tt"><span class="bt">' + esc(s.sec.tile) + '</span>' + ring(n, tot) + '</span>' +
          '<span class="bm">' + plural(s.lessons.length, "lesson") + '</span></a>';
@@ -489,8 +507,8 @@ function sectionView(s){
   var nx = nextLesson();
   var h = '<div class="inner"><h1 class="big">' + esc(s.sec.tile) + '</h1><ol class="list">';
   s.lessons.forEach(function(l, i){
-    var tot = keysOf(l).length, n = count(l), m = minutes(l);
-    h += '<li><a class="rrow' + (tot && n === tot ? ' done' : '') + (nx && nx.id === l.id ? ' up' : '') + '" href="#' + l.id + '">' +
+    var tot = keysOf(l).length || 1, n = lessonDone(l) ? tot : count(l), m = minutes(l);
+    h += '<li><a class="rrow' + (n === tot ? ' done' : '') + (nx && nx.id === l.id ? ' up' : '') + '" href="#' + l.id + '">' +
          '<span class="rnum">' + (i + 1) + '</span><span class="rtxt"><span class="rname">' + esc(l.title) + '</span>' +
          (m ? '<span class="rmeta">' + m + '</span>' : '') + '</span>' + ring(n, tot) + ICON.chev + '</a></li>';
   });
@@ -567,6 +585,7 @@ function render(){
   } else {
     app.innerHTML = s ? sectionView(s) : homeView();
   }
+  paintDone();
   window.scrollTo(0, same ? y : 0);
 }
 
