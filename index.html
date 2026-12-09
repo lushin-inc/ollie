@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>⚪ Ollie - puppy training plan</title>
+<meta name="claude:search" content="A step-by-step puppy training plan for a dog named Ollie. Lessons are listed in order in one column: daily routines, setup, obedience commands and problem fixes. Open a lesson to see its video clips with a timed outline, what you need, the steps, what to do when it goes wrong, and milestones to check off. Clips open on YouTube and can be checked off once watched. Dog training checklist, puppy obedience tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one column. A plain ordered list of lessons; a lesson opens alone, full screen.
+   Palette from a Bernedoodle coat: black, white, one rust accent that marks where to work next. */
+:root{
+  --bg:#F3F2EF; --ink:#1C1B1A; --soft:#67635E; --faint:#A39E97; --hair:#E2DFDA; --screen:#E4E1DC; --accent:#B4531F;
+  --frame:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#161514;--ink:#EDEAE6;--soft:#A8A29B;--faint:#6F6A64;--hair:#2B2927;--screen:#242220;--accent:#E28C55;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#161514;--ink:#EDEAE6;--soft:#A8A29B;--faint:#6F6A64;--hair:#2B2927;--screen:#242220;--accent:#E28C55;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.col{max-width:600px;margin:0 auto;padding:28px 22px 96px}
+
+/* list view */
+.page-title{font-size:15px;font-weight:500;color:var(--soft);margin:0}
+.stage{font-family:var(--frame);font-weight:600;font-size:15px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);margin:44px 0 6px}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 0;text-decoration:none}
+.row .t{flex:1;font-size:19px}
+.row .p{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.row .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;margin-left:-20px}
+.row.next .t{font-weight:600}
+.row.done .t{color:var(--faint);text-decoration:line-through}
+@media (hover:hover){.row:hover .t{text-decoration:underline;text-underline-offset:4px}.row.done:hover .t{text-decoration:line-through}}
+
+/* lesson view */
+.bar{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;margin:-28px -22px 0;padding:10px 12px;z-index:3}
+.bar a{display:inline-flex;align-items:center;gap:4px;min-height:44px;min-width:44px;padding:0 10px;justify-content:center;text-decoration:none;color:var(--soft);font-size:15px}
+.bar a[aria-disabled="true"]{opacity:.25;pointer-events:none}
+.bar svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.where{font-size:14px;color:var(--soft);margin:20px 0 2px}
+.lesson-title{font-family:var(--frame);font-weight:600;font-size:38px;line-height:1.05;letter-spacing:.02em;text-transform:uppercase;margin:0;text-wrap:balance}
+.label{font-family:var(--frame);font-weight:600;font-size:15px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);margin:40px 0 8px}
+.plain{list-style:none;margin:0;padding:0}
+.plain li{padding:5px 0}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;padding:9px 0;font-size:18px;line-height:1.45}
+.steps li::before{content:counter(s);color:var(--faint);font-variant-numeric:tabular-nums;font-size:15px;padding-top:3px}
+.ifs{margin:0}
+.ifs div{padding:9px 0}
+.ifs dt{font-size:15px;color:var(--soft)}
+.ifs dd{margin:1px 0 0;font-size:18px;line-height:1.45}
+
+/* check boxes: milestones and watched clips */
+.box{width:22px;height:22px;border:1.6px solid var(--faint);border-radius:6px;display:grid;place-items:center;flex:none}
+.box svg{width:14px;height:14px;stroke:var(--bg);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+[aria-pressed="true"] > .box{background:var(--faint);border-color:var(--faint)}
+[aria-pressed="true"] > .box svg{opacity:1}
+.lv{display:grid;grid-template-columns:34px 1fr;align-items:start;width:100%;min-height:48px;padding:11px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:18px;line-height:1.4;text-align:left;cursor:pointer}
+.lv .box{margin-top:2px}
+.lv[aria-pressed="true"] .tx{color:var(--faint);text-decoration:line-through}
+.lv.now .box{border-color:var(--accent);border-width:2px}
+.onward{display:inline-block;margin-top:48px;font-size:16px;color:var(--soft);text-underline-offset:4px}
+
+/* player: only where the page is allowed to play video in place */
+.stick{position:sticky;top:64px;z-index:2;background:var(--bg);margin:14px -22px 0;padding:6px 22px 8px}
+.stick:empty{display:none}
+.screen{position:relative;aspect-ratio:16/9;background:var(--screen);border-radius:10px;overflow:hidden}
+.screen video,.screen iframe{width:100%;height:100%;display:block;border:0;background:#000}
+.screen video{object-fit:contain}
+.tap{position:absolute;inset:0;border:0;padding:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.tap i{width:60px;height:60px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;transition:opacity .15s}
+.tap svg{width:26px;height:26px;fill:#fff;margin-left:3px}
+.player.playing .tap i{opacity:0}
+.ctl{display:flex;align-items:center;gap:6px;margin-top:2px;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+.ctl button{min-width:44px;min-height:44px;border:0;background:none;color:var(--soft);font:inherit;font-size:13px;cursor:pointer;display:grid;place-items:center;padding:0}
+.ctl svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ctl input{flex:1;min-width:0;accent-color:var(--soft);height:44px;margin:0}
+.ctl .time{min-width:86px;text-align:right}
+
+/* clips: watched box, name, length, then the outline */
+.clips{margin:14px 0 0}
+.clrow{display:grid;grid-template-columns:34px 1fr auto;align-items:center;min-height:48px}
+.ck{width:34px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center}
+.cname{display:inline-flex;align-items:center;gap:7px;min-height:44px;border:0;background:none;padding:0;font:inherit;font-size:18px;color:var(--ink);text-align:left;text-decoration:none;cursor:pointer}
+.cname svg{width:14px;height:14px;stroke:var(--faint);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cl.active .cname{font-weight:600}
+.cl.watched .cname{color:var(--faint);text-decoration:line-through}
+.at{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;padding-left:12px}
+.ol{list-style:none;margin:0 0 12px;padding:0 0 0 34px}
+.cl:not(.open) .ol{display:none}
+.oi{display:grid;grid-template-columns:46px 1fr;align-items:baseline;width:100%;min-height:36px;padding:6px 0;border:0;background:none;font:inherit;font-size:16px;line-height:1.35;color:var(--soft);text-align:left;text-decoration:none;cursor:pointer}
+.oi .ot{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.oi[aria-current="true"]{color:var(--ink);font-weight:600}
+.links .oi{color:var(--ink)}
+@media (hover:hover){.oi:hover,.cname:hover{text-decoration:underline;text-underline-offset:4px}.cl.watched .cname:hover{text-decoration:line-through}}
+</style>
+</head>
+<body>
+<div class="col" id="app"></div>
+
+<script>
+/* ---------- CONTENT ----------
+   To add or change a lesson, edit this list. Each lesson:
+   id (used in the link, letters and hyphens), title,
+   clips [[label, start, end]] (times in the class video, h:mm:ss; label "" when there is only one),
+   need [], steps [], ifs [[situation, what to do]], levels [] (the check-off milestones, in order),
+   check (label over the milestones). Do not reorder or delete existing levels or clips: saved check marks are stored by position. */
+var STAGES = [
+{name:"Every day, starting today", lessons:[
+  {id:"house", title:"House training triangle", clips:[["The triangle","2:23:20","2:31:48"],["Feeding time","2:31:48","2:32:44"],["Using pads","2:32:44","2:33:54"]],    need:["Crate big enough to be comfortable, too small to sleep on one side and go on the other","Bed and toys in the crate","Crate next to the door you take him out of","Leash kept at the crate","Treats in your pocket","Baby gates to hold him to one room","One potty phrase everyone uses (\"get busy\", \"go potty\")"],
+   steps:["Last thing at night: take him out. When he goes, treat and praise. Then crate for the night.","If he cries at 3 or 4 a.m., take him out.","Morning: leash on before he leaves the crate. Straight outside.","Say the potty phrase.","The second he finishes: say the phrase again, treat, heavy praise.","First trip of the morning: wait a few more minutes for number two. Reward that too.","Back inside: 1 hour of free time, in one room, watched.","Then crate for about 3 hours.","Repeat all day: crate, outside, free time.","Meals: feed him in the crate, then take him straight outside. Skip the crate wait after eating."],
+   ifs:[["He looks ready to go during free time","Stop him and get him outside fast."],["Using pads instead of grass","Put a pen around the pad. Put him in and wait, up to 10 minutes. Reward on the pad, then free time."]],
+   levels:["Crate set up by the door","Everyone using the same potty phrase","Running 1 hour free, 3 hours crate","Each day: 15 to 20 minutes more free time, the same amount less crate time","Almost no crate time left (about 1 to 2 weeks in)","Crate retired"]},
+  {id:"accidents", title:"Accidents in the house", clips:[["","2:33:54","2:35:27"]],    need:["Cinder block","Leash"],
+   steps:["No nose rubbing. No yelling.","Set the cinder block next to the spot.","Wrap a leash around the block. Leave only enough slack for him to stand up and lie down.","Clip it to his collar. Leave him there 20 to 30 minutes.","Stay with him. The class rule is never leave him unattended on a leash.","Keep running the house training triangle. Together they usually finish the job in a week or two."]},
+  {id:"chewing", title:"Chewing", clips:[["","2:52:42","2:56:25"]],    need:["3 dog toys","3 things he is not allowed to chew, for practice (shoe, hat, remote)"],
+   steps:["Put all six on the floor.","He goes for an off-limits item: quick \"nope\", take it out of his mouth, and put a dog toy in at the same moment.","Praise heavily while he chews the toy.","Repeat with each item.","Finish by picking the off-limits items up and leaving him the toys.","Day to day: keep shoes, hats and remotes off the floor and off low tables."]},
+  {id:"leash-drags", title:"Leash drags", clips:[["","2:03:11","2:04:16"]],    need:["Harness","Leash"],
+   steps:["Clip the leash to his harness and let him drag it around. 15-minute sessions.","Watch him the whole time. Never leave him alone with a leash on.","Every so often, pick the leash up and drop it right away.","As he gets used to it, hold it longer and add a little more resistance."],
+   ifs:[["Tempted to just leash him and go for a walk","Don't. Do leash drags first."]],
+   levels:["Drags the leash without fighting it","Fine with pick up and drop","Fine with you holding it longer, with light resistance"]},
+  {id:"bonding", title:"Bonding, socializing, exercise", clips:[["Trust","0:18:20","0:21:32"],["Exercise","0:21:32","0:23:00"],["Socializing","0:23:00","0:24:11"]],    steps:["Sit on the couch with him next to you. Give a treat here and there.","Walk him, play with him, throw the ball.","Get him around new people, other dogs and new places now, while he is young.","Include loud places: intersections, crowds, commotion.","Burn his energy every day: walks, running, play.","Let him get a full night's sleep. Train him rested."],
+   ifs:[["Not from the class","Ask your vet which dogs and places are safe until his puppy shots are finished."]]}
+]},
+{name:"Before the first session", lessons:[
+  {id:"gear", title:"Gear", check:"Check off as you get it",
+   levels:["Crate, bed, crate toys","Baby gates","Harness and collar","Two 6-foot leashes","Long leash, 20 to 30 feet","Stake or other anchor point (eye bolt in a fence, heavy table leg)","Low platform to train on (picnic table, stair landing, curb, couch)","Small treats that fit between two fingers","One treat he loves, saved for Come","Dog toys for chewing and for distractions","Later, for Heel: cones, string, lure stick","Only if needed: penny bottle, cinder block"]},
+  {id:"sessions", title:"How every session runs", clips:[["","0:25:14","0:31:56"]],    steps:["Order every time: control, train, treat. Leash on first, then the command, then the reward.","3 sessions a day, 10 to 15 minutes each, a few hours apart.","Train him hungry, before a meal. Morning to early afternoon usually works best.","Say the word and give the hand signal together.","Say it firm and clear. Tell him, don't ask.","Break treats into small pieces so he doesn't fill up.","End every session on a good rep.","Teach the technique once, then repeat it daily.","Bad session: come back the next day. Expect ups and downs.","Stick to the seven: sit, down, stay, no, off, come, heel."],
+   ifs:[["Weaning him off treats","The class calls it the lottery system. It is in the class workbook, not the video."]]},
+  {id:"signals", title:"Hand signals", clips:[["","0:34:27","0:36:20"]],    steps:["Every signal: treat held between your first two fingers.","Sit: palm up, hand at a 45 degree angle over his head.","Stay: palm flat out, like pressing on a wall.","Down: palm down, drop the hand a full foot. Exaggerate it.","Come: slap your leg or clap."]},
+  {id:"leash", title:"Leash handling", clips:[["","0:36:20","0:40:02"]],    steps:["Never ball the leash up in your hand.","Pointed finger lock: leash between your pointer and middle finger, then make a fist.","Thumb lock: leash over the thumb and down the palm, make a fist, thumb over the pointer finger.","Keep a slight J of slack in the leash. Not tight, not loose.","Double loop for a small dog: loop the leash twice so it leaves your hand at the pinky.","Small dog corrections: elbow glued to your ribs. Move only the wrist and fingers."],
+   ifs:[["He pulls hard when he is bigger","Body anchor: one hand a foot down the leash, the other flat on top of your butt. Twist your hips and lean back so your body takes the pull."]]},
+  {id:"lock-off", title:"Double leash lock-off", clips:[["","0:40:02","0:41:20"]],    need:["Harness and collar","Two leashes","Anchor: stake, eye bolt in a fence, or a heavy table or chair leg"],
+   steps:["Back leash is the anchor. Tie it off behind him.","Front leash is the guide. You hold it.","A light pull on the front leash straightens both. He can't go forward, back, left or right.","Watch the clip for which leash clips to the harness and which to the collar.","Used for Down and No."]}
+]},
+{name:"Commands, in this order", lessons:[
+  {id:"sit", title:"Sit", clips:[["","0:41:46","0:47:30"]],    need:["Leash","Treats"],
+   steps:["Step on the leash. Enough slack for him to stand, not enough to jump. Don't pin him down.","Hold the treat about 6 inches from his nose, 45 degrees above his head, past where he can see it standing.","Say \"sit\" once, firm. Wait him out.","Butt down and calm for 2 to 3 seconds: \"that's a sit\", treat.","Reset by walking him a few steps. Repeat about 10 times.","Once he stops jumping for it, take your foot off the leash and keep going."],
+   ifs:[["He jumps for the treat","No treat. Wait until he settles."],["Jumping comes back after your foot is off","Foot back on the leash."]],
+   levels:["Sits with your foot on the leash","No more jumping for the treat","Sits on a loose leash, foot off","Sits on the hand signal alone"]},
+  {id:"off", title:"Off", clips:[["Foot on the leash","1:32:37","1:39:56"],["Holding his paws","1:40:07","1:45:55"],["Penny bottle","1:45:58","1:52:20"]],    need:["Leash","Treats"],
+   steps:["Step on the leash so he can't jump up on you.","Get him excited, or hold a treat over his head.","Each time he jumps, or thinks about it: \"off\", firm.","Wait him out. Once he stops, count 10 to 15 seconds of no jumping.","Then \"that's an off\" and treat. Never pay right after a jump.","He jumps mid-count: \"off\" and restart the count.","Reset by walking him away and back. Repeat.","Start crouched at his level. Then do it all again standing up."],
+   ifs:[["He lies down or wanders","Fine. Only paws on you count."],["People pet him or call him up when he jumps","Stop that. It is how the habit starts."],["The habit is stuck (shown on an adult dog)","Penny bottle: \"off\", shake the bottle, \"off\". Then wait the 15 seconds and reward. Fade the bottle so the word does the work."],["Medium or large dog (skip if he dislikes his paws touched)","Hold his front paws level. No squeezing, no lifting. Repeat \"off\" for about 20 seconds, then let go. Wait 10 clean seconds and reward."],["He mouths your hands while you hold his paws","Rub a lemon wedge on your thumbs."]],
+   levels:["10 to 15 seconds without jumping, you crouched, foot on the leash","15 to 20 seconds, you standing","Treat held in your hand and he still chooses not to jump"]},
+  {id:"down", title:"Down", clips:[["On the platform","0:47:34","0:59:29"],["Grab and slide","0:59:29","1:02:40"]],    need:["Sit, learned","Platform: picnic table, stair landing, curb, couch","Double leash lock-off","Treats"],
+   steps:["Put him on the platform. Anchor the back leash so his head ends up just over the edge.","Put him in a sit.","Lower the treat below the edge of the platform. Say \"down\". Crouch if you need to.","Wait him out. Several minutes is normal. Don't pull him down. The front leash only guides.","The second his elbows touch: \"that's a down\", treat.","Keep paying while he stays down. Small pieces, and keep saying \"that's a down\".","He pops up: repeat.","As he gets quicker, stand up straighter until you give only the hand signal.","Then back up a couple of feet and give the command from there."],
+   ifs:[["He sits or stands instead","No treat."],["Too stubborn to go down: grab and slide","From a sit, left hand holds his collar and your left elbow goes over his back to the platform. Right hand holds the treat, slides under him and sweeps his front legs forward. Hover about 2 inches over his back without pushing. Pay over and over while he is down. Then let go of the collar, keep petting, say \"down\", stand up slowly and keep paying."]],
+   levels:["First down on the platform","Drops on the word with you crouched","Drops with you standing, hand signal only","Drops from a couple of feet away","A couple of days solid on the platform","Down on the ground"]},
+  {id:"no", title:"No", clips:[["","1:19:28","1:32:15"]],    need:["Harness","Long leash anchored to a stake, table or stair rail","Platform","Treats"],
+   steps:["Anchor him so he can't move forward.","Set a treat about a foot away, just out of reach. Say \"no\" as it goes down.","He will strain for it. Keep saying \"no\" and wait him out.","Calm for 5 to 7 seconds: say \"okay\", pick the treat up, and give it from your hand.","Never let him take one off the ground or the table.","Reset by luring him up to a sit or stand. Repeat.","Add treats: three, then five. Say \"no\" on every drop.","Move the treats inside his reach. If he goes for one, tap or slap the table and say \"no\".","Keep sliding them closer until they are at his nose."],
+   ifs:[["He grabs one","You moved too fast. Put the treats back out of reach and rebuild."],["He backs away or lies down","Fine. The only rule is that he doesn't grab."],["You would rather say \"leave it\"","Same technique. Pick one word and keep it."],["\"Okay\"","This is his release word. It comes back in Waiting at doors."]],
+   levels:["One treat out of reach, calm 5 to 7 seconds","Five treats out of reach","Treats within reach, anchor leash slack","Treats at his nose","A few days solid on the platform","On the ground, loose leash, not anchored, treats dropped all around him"]},
+  {id:"stay", title:"Stay", clips:[["Corner","1:03:03","1:11:27"],["Flat wall","1:11:27","1:15:05"],["Open space and orbiting","1:15:05","1:16:33"],["Distractions","1:16:33","1:19:20"]],    need:["Sit, learned","A corner, in the yard or the house","Leash","Treats","Toys, for the last step"],
+   steps:["Back his butt into the corner. Sit.","Stand right in front of him, close enough to kiss him. Leash in hand, hands out to block each side.","Flat palm and \"stay\". Flat, firm voice.","A couple of seconds without moving: \"that's a stay\", and scoop the treat in from under his chin.","Back up one foot and repeat. One foot at a time, out to 6 feet, the end of the leash.","At 6 feet, hold 5 to 10 seconds. Walk back in one foot at a time, saying \"stay\".","Next, drop the leash and repeat."],
+   ifs:[["He walks toward you","Step toward him. Never back up."],["He is about to dart and you are close","Block with your hand, like a goalie."],["He breaks when you are 6 feet out","\"Stay\" and a firm foot stomp."],["He lies down","Fine. Still a stay."],["You want to praise him from where you stand","Don't. Praise only when you are back at point-blank."],["He jumps for the treat","Bring the treat in from underneath, never from above."],["He keeps breaking in a new spot","You moved on too soon. Go back to the corner."]],
+   levels:["Point-blank in the corner","6 feet in the corner, leash in hand","6 feet in the corner, leash dropped","2 to 3 days solid in the corner","Flat wall: point-blank out to 6 feet, then 10","2 to 3 days solid on the flat wall","Open space","Orbiting: he stays while you walk a circle around him","Toys thrown, your foot on the leash a couple of inches from the clip, \"stay\" on every throw","Toys thrown, leash slack","Toys thrown, foot off the leash"]},
+  {id:"come", title:"Come", clips:[["Building distance","1:52:58","1:58:38"],["Distractions","1:58:38","2:02:16"]],    need:["Leash, then the long leash","A treat he loves","A hungry dog. Train right before a meal.","A second person to hold him, until his stay is solid","Toys, for distractions"],
+   steps:["Step back 3 feet, leash in hand.","All at once: his name, \"come\", and a slap on your leg.","He doesn't move: one guiding pull on the leash to get him started.","He arrives: treat, \"that's a come\", and a lot of excitement.","Stay at this distance until it is perfect.","Then 6 feet. Then 10. Then 20.","Distractions: scatter toys on the ground and start over at 3 feet. Call him straight past them.","Squeak a toy to hook him, then throw it and call him at the same moment."],
+   ifs:[["He heads for a toy","Pull him back toward you with the leash."],["Thinking about off-leash","Have a trainer assess him first. Not every dog should be off-leash."]],
+   levels:["3 feet","6 feet","10 feet","20 feet","3 feet, toys on the ground","6 feet, past the toys","Comes while a toy is being thrown"]},
+  {id:"doors", title:"Waiting at doors", clips:[["Open, shut, wait","2:37:43","2:47:47"],["The okay release","2:47:47","2:50:25"]],    need:["Long leash, 30 feet","Thumb lock grip, with the rest of the leash trailing behind you"],
+   steps:["Test him: long leash on, open the door. If he bolts through, train this.","Open the door 1 to 2 inches and shut it right away, before he reaches it. Don't hit his face.","Wait for him to calm down, back off or sit.","Repeat: open, shut, wait.","Widen only when he is calm: 3 inches, 5 inches, a foot, then all the way.","He holds with the door open: walk up to him, then praise. Short and sweet.","Release: door open, wait several seconds, pick up the leash, say \"okay\", walk him out."],
+   ifs:[["He isn't backing off","Guide him back with the leash."],["He moves before \"okay\"","Go back one step and repeat."],["He needs a reminder","\"No\" or \"stay\". The goal is for the open door itself to mean stay."],["Sliding doors and car doors","Same technique."]],
+   levels:["Calm at 1 to 2 inches","Calm at 5 inches","Calm at a foot","Calm with the door wide open","Waits for \"okay\" before he goes through"]},
+  {id:"heel", title:"Heel", clips:[["Small dog, lure stick","2:15:00","2:22:55"],["Big dog","2:04:30","2:14:45"]],    need:["Leash drags and Off, done","Harness","Lure stick: holds the treat at his nose height so you don't bend over","Cones, about 6 feet of them, set along a wall or hedge to make a lane about 5 feet wide","String run through the cones so he can't weave between them","Treats"],
+   steps:["Hold the leash where your hand hangs naturally. Lift, then lower slightly so there is a J of slack. Loop up the extra.","Elbow glued to your ribs. Corrections come from the wrist and fingers only.","Focus first: hold the treat 6 inches from his nose. He lunges, pull it away. He holds focus a few seconds without lunging, treat.","Say \"heel\", take one step, and pay him while he is still moving.","Repeat until one step is easy. Then two steps, three, four.","At the end of the lane, turn clockwise. Keep walking and pay as you walk.","Shorten the lure stick a little at a time until you don't need it.","Shadow walking: stop, speed up, slow down, turn. He stays at your side through all of it.","Spread the cones out a few feet each day until they are gone."],
+   ifs:[["He is lunging, or pulling ahead","No treat. He gets paid only for walking smooth, at your speed, on a slack leash."],["He is bigger and walking on a collar (see the Big dog clip)","Collar sits high, right under the jaw and behind the ears. A martingale holds it there. Never low on the throat."]],
+   levels:["Holds focus on the treat at 6 inches, no lunging","One step","Two steps","Three and four steps","Full lane with a clockwise turn","Shadow walking","Lure stick retired","Cones gone","No treat in your hand"]}
+]},
+{name:"Only if it comes up", lessons:[
+  {id:"digging", title:"Digging", clips:[["","2:50:32","2:52:00"]],    steps:["Drop some of his poop in the hole and cover it lightly.","New hole: do it again.","Usually done after a few days."]},
+  {id:"barking", title:"Excessive barking", clips:[["","2:56:57","2:58:10"]],    need:["Penny bottle"],
+   steps:["Use this only for nonstop barking. Not for a single bark.","Say \"quiet\", give the penny bottle a firm shake, say \"quiet\" again.","Each day, shake the bottle less.","Put the bottle away once the word alone works."],
+   ifs:[["You want the advanced version","It is in the class workbook, not the video."]]},
+  {id:"marking", title:"Marking in the house", clips:[["","2:35:27","2:37:00"]],    need:["Plain 6-foot nylon leash"],
+   steps:["Wrap the leash around the thing he marked. Leave only enough slack for him to stand up and lie down.","Clip it to his collar. Leave him there 20 to 30 minutes.","Optional: a light \"bad dog\".","Usually gone in under a week."]}
+]}
+];
+
+/* ---------- MEDIA ----------
+   One entry per clip, numbered in page order (the same numbers as the clip files).
+   yt: the YouTube video id. pre: seconds of lead-in the cut file has before the lesson starts.
+   o: outline, [seconds from the lesson start, label]. */
+var MEDIA = {"1":{"yt":"-COmekWsdgU","pre":2.5,"o":[[1,"The triangle: crate, outside, free time"],[26,"Crate size"],[41,"Make the crate comfortable"],[50,"Where to put the crate"],[81,"The night before"],[111,"Leash on, straight outside"],[134,"Potty phrase and reward"],[177,"One hour of watched free time"],[223,"Back in the crate for three hours"],[295,"Add free time each day"],[361,"Demo: outside"],[389,"Demo: free time"],[456,"Demo: back to the crate"]]},"2":{"yt":"0T9ul8Mr4ZI","pre":0.6,"o":[[1,"Feed him in the crate"],[33,"Straight outside after eating"]]},"3":{"yt":"VdDGJqnKNgw","pre":2.6,"o":[[10,"Pen around the pad"],[43,"Wait him out, then reward"]]},"4":{"yt":"ZvoQgjJirK0","pre":0.6,"o":[[0,"No punishment"],[19,"Cinder block and leash"],[37,"Why it works"],[66,"Expect a week or two"]]},"5":{"yt":"h3OQ6x0G9Uk","pre":1.0,"o":[[0,"Caught chewing a hat"],[52,"Six items on the floor"],[70,"Redirect to a toy"],[105,"Keep things off the floor"],[185,"Quick reprimand, then swap"],[211,"Pick up the off-limits items"]]},"6":{"yt":"LgJm_cs4p6Q","pre":0.5,"o":[[0,"Don't just leash a puppy and walk"],[26,"Let him drag the leash"],[47,"Pick up and drop"]]},"7":{"yt":"tOLGTzdwttg","pre":0.9,"o":[[1,"Why trust comes first"],[38,"Easy ways to build it"],[57,"Bonding with a new dog"],[106,"Lulu's story"],[172,"No timeline for trust"]]},"8":{"yt":"pGlB8RglNtk","pre":1.1,"o":[[1,"Trained but out of control"],[31,"Behavior problems and exercise"],[63,"Dogs are built to run"]]},"9":{"yt":"kiY0ybRJcrs","pre":4.9,"o":[[0,"Start young"],[12,"What happens without it"],[26,"Loud places"],[55,"Older dogs can still learn"]]},"10":{"yt":"8Ib-adkPsaE","pre":1.1,"o":[[1,"Prep before you train"],[42,"Expect ups and downs"],[106,"Don't give up"],[127,"Control, train, treat"],[204,"Control: the leash"],[239,"Train: technique and conditioning"],[297,"Treat: reward and focus"],[329,"Keep that order"],[363,"When to train"]]},"11":{"yt":"sFImx5qhDxs","pre":3.4,"o":[[0,"Word and signal together"],[44,"Treat size and grip"],[64,"Sit"],[78,"Stay"],[88,"Down"],[101,"Come"]]},"12":{"yt":"rD40aZyNw2U","pre":2.4,"o":[[0,"Don't ball up the leash"],[27,"Pointed finger lock"],[53,"Thumb lock"],[89,"The J in the leash"],[112,"Double loop"],[136,"Elbow to ribs"],[150,"Body anchor"]]},"13":{"yt":"h2zTkGkAnvk","pre":2.4,"o":[[0,"Control comes first"],[20,"Harness, collar, two leashes"],[27,"Back leash: the anchor"],[43,"Front leash: the guide"]]},"14":{"yt":"ynou7ZXu3WQ","pre":5.2,"o":[[0,"Two steps"],[35,"Why it works"],[73,"Demo: stopping the jump"],[133,"Reset and repeat"],[181,"Say it clearly"],[210,"Foot off the leash"],[296,"Session length"],[314,"End on a good one"]]},"15":{"yt":"pbd1dF0xNK8","pre":3.6,"o":[[1,"Why it matters for a puppy"],[46,"Test: is he a jumper"],[61,"Step on the leash"],[81,"Say off as he jumps"],[177,"Hold 10 to 15 seconds"],[240,"Restart the count"],[276,"Repeat standing up"],[400,"Three sessions a day"],[422,"Make it a game you win"]]},"16":{"yt":"mdzB_Vq4F94","pre":3.6,"o":[[1,"Hold his paws"],[8,"When not to use this"],[24,"Lemon for mouthing"],[66,"Make it boring"],[105,"Don't squeeze or lift"],[182,"Wait 10 seconds, then reward"],[224,"Give him chances to jump"],[309,"Test with a treat held up"]]},"17":{"yt":"jv0XljvOu84","pre":0.8,"o":[[6,"How the habit starts"],[39,"Off, shake, off"],[77,"Don't pay right away"],[125,"15 clean seconds"],[209,"Jumping in the air is fine"],[283,"Jumping fades rep by rep"],[374,"How long it takes"]]},"18":{"yt":"UyEkSeICHY8","pre":5.0,"o":[[1,"Why down matters most"],[83,"Start on a platform"],[139,"Set the anchor leash"],[182,"Treat below the edge"],[209,"Wait him out"],[324,"First down: pay and keep paying"],[451,"It gets faster each time"],[475,"The leash only guides"],[586,"Why the platform works"],[626,"Stand up straighter"],[653,"Add distance"],[685,"Move to the ground"]]},"19":{"yt":"Tl5oayIC1qs","pre":5.9,"o":[[0,"For a stubborn dog"],[20,"Hand and elbow position"],[37,"Slide the front legs out"],[50,"Hover, don't push"],[81,"Step by step again"],[127,"Let go and stand up"]]},"20":{"yt":"oPGWZ5lO25Q","pre":5.9,"o":[[1,"Why no matters"],[24,"Setup"],[36,"No or leave it"],[73,"One treat, out of reach"],[93,"Wait for 5 to 7 calm seconds"],[270,"More treats"],[298,"Treat from your hand only"],[334,"Okay is the release"],[402,"Backing away is fine"],[498,"Find the reach line"],[566,"Inside his reach"],[610,"Tap the table"],[735,"Daily practice"],[750,"Move to the ground"]]},"21":{"yt":"dKDsw7QRQaM","pre":3.9,"o":[[1,"Why a corner"],[29,"Fewer directions to run"],[116,"Tell, don't ask"],[185,"Demo: point-blank"],[230,"Back up one foot"],[239,"Step forward, never back"],[293,"Praise only up close"],[305,"Treat from underneath"],[344,"Six feet"],[375,"Drop the leash"]]},"22":{"yt":"oJsvSXc8wos","pre":3.9,"o":[[7,"More directions to run"],[29,"Start again from one foot"],[82,"Out to ten feet"],[108,"Why not to rush"],[146,"Hands as blocks"],[192,"The foot stomp"]]},"23":{"yt":"sjzLy9eFgus","pre":5.9,"o":[[11,"Eight directions"],[17,"Orbiting"]]},"24":{"yt":"coFjkaKhhJg","pre":4.0,"o":[[1,"Toys as distractions"],[28,"Foot on the leash"],[84,"Stay on every throw"],[108,"Slack leash"],[130,"Foot off"]]},"25":{"yt":"DMvKglRFK44","pre":0.4,"o":[[0,"Why come matters"],[19,"Best treats, hungry dog"],[30,"A helper if he has no stay"],[38,"Three feet"],[53,"Guide with the leash"],[165,"Six feet"],[228,"Big excitement"],[260,"Ten feet"],[282,"Twenty feet"]]},"26":{"yt":"a_SrhOaBHV0","pre":4.3,"o":[[1,"Toys on the ground"],[16,"Back to three feet"],[45,"The leash pulls him back"],[82,"Six feet"],[132,"Throw a toy and call"],[153,"Be his home base"],[178,"Off-leash caution"]]},"27":{"yt":"489WhZviNxs","pre":1.4,"o":[[3,"What door dashing is"],[17,"Test him"],[39,"Grip and trailing leash"],[53,"Open, shut, wait"],[133,"Three inches, then five"],[142,"A foot, then all the way"],[265,"Wider"],[391,"A reminder word"],[571,"Praise only up close"]]},"28":{"yt":"1TfeKaSCneg","pre":5.3,"o":[[0,"He understands not to go through"],[16,"Okay means go"],[25,"Wait, pick up the leash, okay"],[49,"If he moves early"],[146,"Sliding doors and cars"]]},"29":{"yt":"obl8rj3PN8Q","pre":1.4,"o":[[0,"Small dog rules"],[28,"Where to hold the leash"],[52,"Elbow glued to your body"],[66,"Use a harness"],[92,"Cones and string"],[109,"Why the lure stick"],[132,"Teach focus first"],[242,"One step"],[264,"Pay while he is moving"],[332,"Two steps"],[386,"Three and four steps"],[418,"Shorten the stick"],[466,"Move the cones out"]]},"30":{"yt":"8YYXm_Q_vlw","pre":1.4,"o":[[4,"Cones make a lane"],[31,"Collar high on the neck"],[87,"Where to hold the leash"],[131,"One step"],[157,"Two steps and turns"],[221,"Pay while walking"],[387,"Shadow walking"],[416,"Spread the cones"],[474,"No cones"],[512,"No treat"],[545,"No leash"]]},"31":{"yt":"LGQhFqcreS4","pre":3.0,"o":[[1,"The problem"],[66,"The fix"]]},"32":{"yt":"Pugvq0IFegk","pre":4.0,"o":[[12,"Only for excessive barking"],[30,"Penny bottle"],[43,"Quiet, shake, quiet"],[51,"Fade the bottle"]]},"33":{"yt":"ORZTCIO6Kjg","pre":3.5,"o":[[0,"When a dog marks indoors"],[33,"Marking is instinct"],[55,"Leash around the spot"],[72,"Leave him 20 to 30 minutes"]]}};
+
+/* ---------- STATE ---------- */
+var KEY = "ollie-training-progress";
+var done = {};
+try { done = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { done = {}; }
+function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+function noop(){}
+function secs(t){ var a = String(t).split(":").map(Number), n = 0; a.forEach(function(x){ n = n*60 + x; }); return n; }
+function clock(n){ n = Math.max(0, Math.round(n)); var m = Math.floor(n/60), s = n%60; return m + ":" + (s<10?"0":"") + s; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+var FLAT = [], CLIPN = 0, LAST_END = 0;
+STAGES.forEach(function(s){ s.lessons.forEach(function(l){
+  l.stage = s.name; FLAT.push(l);
+  l.cl = (l.clips || []).map(function(c){
+    CLIPN++; var m = MEDIA[CLIPN] || {};
+    var o = {n:CLIPN, key:"w-"+CLIPN, label:c[0] || "Watch the clip", s:secs(c[1]), e:secs(c[2]), yt:m.yt || "", pre:m.pre || 0, o:m.o || []};
+    LAST_END = Math.max(LAST_END, o.e);
+    return o;
+  });
+}); });
+function byId(id){ for (var i=0;i<FLAT.length;i++) if (FLAT[i].id===id) return FLAT[i]; return null; }
+function keysOf(l){ return l.cl.map(function(c){ return c.key; }).concat((l.levels||[]).map(function(_,i){ return l.id+"-"+i; })); }
+function count(l){ return keysOf(l).filter(function(k){ return done[k]; }).length; }
+function nextLesson(){
+  /* The daily routines never finish in a day, so the pointer starts at Gear. */
+  for (var i=0;i<FLAT.length;i++){ var l=FLAT[i]; if (l.stage===STAGES[0].name) continue; if (count(l)<keysOf(l).length) return l; }
+  return null;
+}
+
+/* ---------- SHARED PROGRESS (syncs across devices where the page offers it) ---------- */
+var db = null, queue = {}, chain = {};
+function push(key, val){
+  if (!db) { queue[key] = val; return; }
+  var ref; try { ref = db.doc("progress/" + key); } catch (e) { return; }
+  chain[key] = (chain[key] || Promise.resolve()).then(function(){ return ref.set({done: val}); }).catch(noop);
+}
+(function connect(){
+  try {
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    window.claude.use("db").then(function(ns){
+      if (!ns) return;
+      db = ns;
+      Object.keys(queue).forEach(function(k){ push(k, queue[k]); });
+      queue = {};
+      db.collection("progress").onSnapshot(function(snap){
+        var changed = false;
+        snap.docs.forEach(function(d){
+          var v = d.data(); if (!v) return;
+          var val = v.done === true;
+          if (!!done[d.id] !== val) { if (val) done[d.id] = true; else delete done[d.id]; changed = true; }
+        });
+        if (changed) { saveLocal(); if (current) refreshChecks(); else render(true); }
+      }, noop);
+    }).catch(noop);
+  } catch (e) {}
+})();
+function setDone(key, val){
+  if (!!done[key] === val) return;
+  if (val) done[key] = true; else delete done[key];
+  saveLocal(); push(key, val);
+  if (current) refreshChecks(); else render(true);
+}
+function refreshChecks(){
+  var first = null;
+  Array.prototype.forEach.call(app.querySelectorAll("[data-key]"), function(b){
+    var on = !!done[b.getAttribute("data-key")];
+    b.setAttribute("aria-pressed", on);
+    if (b.classList.contains("lv")) { b.classList.remove("now"); if (!on && !first) first = b; }
+    else if (b.parentNode && b.parentNode.parentNode) b.parentNode.parentNode.classList.toggle("watched", on);
+  });
+  if (first) first.classList.add("now");
+}
+
+/* ---------- WHERE THE CLIPS PLAY ----------
+   links: each clip and outline line opens YouTube (pages that are not allowed to embed a player).
+   embed: a YouTube player in the page (a normal website, such as GitHub Pages).
+   local: the page is saved on a computer next to the full class video and plays from that file. */
+var MODE = "links";
+var CLASS_FILE = "Dog Training - Brandon McMillan #MasterClass (2h 58m).mp4";
+var current = null, active = 0, ticker = null;
+function clipsNow(){ return current ? current.cl : []; }
+function ytUrl(c, rel){ return "https://www.youtube.com/watch?v=" + c.yt + (rel != null ? "&t=" + Math.max(0, Math.round(rel + c.pre)) + "s" : ""); }
+function shown(c, rel){ return clock(MODE === "local" ? rel : rel + c.pre); }
+
+/* local player */
+var P = document.createElement("div");
+P.className = "player";
+P.innerHTML =
+  '<div class="screen"><video playsinline preload="metadata"></video>' +
+  '<button type="button" class="tap" aria-label="Play or pause"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></i></button></div>' +
+  '<div class="ctl"><button type="button" class="back10" aria-label="Back 10 seconds">-10s</button>' +
+  '<input type="range" id="clipseek" min="0" max="1" step="1" value="0" aria-label="Position in this clip">' +
+  '<span class="time"></span>' +
+  '<button type="button" class="full" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>';
+var V = P.querySelector("video"), seek = P.querySelector("#clipseek"), timeEl = P.querySelector(".time");
+function curClip(){ return clipsNow()[active]; }
+function showTime(t){ var c = curClip(); if (c) timeEl.textContent = clock(Math.min(t, c.e - c.s)) + " / " + clock(c.e - c.s); }
+V.addEventListener("loadedmetadata", function(){
+  if (!(V.duration >= LAST_END - 5)) return;
+  MODE = "local";
+  if (current) render(true);
+});
+V.addEventListener("play", function(){ P.classList.add("playing"); });
+V.addEventListener("pause", function(){ P.classList.remove("playing"); });
+V.addEventListener("timeupdate", function(){
+  var c = curClip(); if (MODE !== "local" || !c || V.seeking) return;
+  var t = V.currentTime;
+  if (t >= c.e) { V.pause(); t = c.e; setDone(c.key, true); }
+  seek.value = Math.max(0, t - c.s); showTime(t - c.s);
+});
+seek.addEventListener("input", function(){ var c = curClip(); if (c) { V.currentTime = c.s + Number(seek.value); showTime(Number(seek.value)); } });
+P.addEventListener("click", function(e){
+  var c = curClip(); if (!c) return;
+  if (e.target.closest(".tap")) {
+    if (V.paused) { if (V.currentTime >= c.e - 0.3 || V.currentTime < c.s - 1) V.currentTime = c.s; var r = V.play(); if (r && r.catch) r.catch(noop); }
+    else V.pause();
+  } else if (e.target.closest(".back10")) {
+    V.currentTime = Math.max(c.s, V.currentTime - 10);
+  } else if (e.target.closest(".full")) {
+    try { var f = V.requestFullscreen ? V.requestFullscreen() : (V.webkitEnterFullscreen ? V.webkitEnterFullscreen() : null); if (f && f.catch) f.catch(noop); } catch (err) {}
+  }
+});
+
+/* YouTube player */
+var yt = null, ytReady = false;
+function makeYT(slot){
+  slot.innerHTML = '<div class="screen"><div id="ytp"></div></div>';
+  ytReady = false;
+  var c = curClip();
+  yt = new YT.Player("ytp", {
+    width: "100%", height: "100%", videoId: c.yt,
+    playerVars: {playsinline: 1, rel: 0},
+    events: {
+      onReady: function(){ ytReady = true; },
+      onStateChange: function(ev){ var k = curClip(); if (ev.data === 0 && k) setDone(k.key, true); }
+    }
+  });
+}
+function dropYT(){ if (yt) { try { yt.destroy(); } catch (e) {} } yt = null; ytReady = false; }
+
+/* one set of controls for both players. rel = seconds from the start of the lesson inside the clip */
+function playClip(i, rel){
+  active = i; markActive();
+  var c = curClip(); if (!c) return;
+  if (MODE === "local") {
+    seek.max = c.e - c.s; seek.value = rel || 0; showTime(rel || 0);
+    try { V.currentTime = c.s + (rel || 0); } catch (e) {}
+    var r = V.play(); if (r && r.catch) r.catch(noop);
+  } else if (MODE === "embed" && yt && ytReady) {
+    try { yt.loadVideoById({videoId: c.yt, startSeconds: rel == null ? 0 : rel + c.pre}); } catch (e) {}
+  }
+}
+function seekTo(i, rel){
+  var c = clipsNow()[i]; if (!c) return;
+  if (i !== active) { playClip(i, rel); return; }
+  if (MODE === "local") { try { V.currentTime = c.s + rel; } catch (e) {} var r = V.play(); if (r && r.catch) r.catch(noop); }
+  else if (MODE === "embed" && yt && ytReady) { try { yt.seekTo(rel + c.pre, true); yt.playVideo(); } catch (e) {} }
+}
+function position(){
+  var c = curClip(); if (!c) return null;
+  if (MODE === "local") return V.currentTime - c.s;
+  if (MODE === "embed" && yt && ytReady && yt.getCurrentTime) { try { return yt.getCurrentTime() - c.pre; } catch (e) {} }
+  return null;
+}
+function markActive(){
+  Array.prototype.forEach.call(app.querySelectorAll(".cl"), function(el, k){
+    var on = MODE !== "links" && k === active;
+    el.classList.toggle("active", on);
+    el.classList.toggle("open", MODE === "links" || on);
+  });
+}
+function follow(){
+  var rel = position(); if (rel == null) return;
+  var c = curClip(), at = -1;
+  c.o.forEach(function(x, k){ if (x[0] <= rel + 0.5) at = k; });
+  var box = app.querySelectorAll(".cl")[active]; if (!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll(".oi"), function(el, k){ el.setAttribute("aria-current", k === at); });
+}
+function mountPlayer(){
+  var slot = document.getElementById("slot"); if (!slot) return;
+  if (MODE === "local") {
+    slot.appendChild(P);
+    var c = curClip(); seek.max = c.e - c.s; seek.value = 0; showTime(0);
+    try { V.currentTime = c.s; } catch (e) {}
+  } else if (MODE === "embed") {
+    makeYT(slot);
+  }
+  if (MODE !== "links" && !ticker) ticker = setInterval(follow, 400);
+}
+
+/* start-up: find out which mode this page can use */
+(function detect(){
+  if (location.protocol === "file:") { V.src = encodeURIComponent(CLASS_FILE); V.load(); return; }
+  var framed = false;
+  try { framed = /claude|anthropic/i.test(location.hostname) || !!window.claude ||
+    (location.ancestorOrigins && Array.prototype.some.call(location.ancestorOrigins, function(o){ return /claude|anthropic/i.test(o); })); } catch (e) {}
+  if (framed || !/^https?:$/.test(location.protocol)) return;
+  window.onYouTubeIframeAPIReady = function(){ MODE = "embed"; if (current) render(true); };
+  var s = document.createElement("script");
+  s.src = "https://www.youtube.com/iframe_api"; s.async = true; s.onerror = noop;
+  document.head.appendChild(s);
+})();
+
+/* ---------- VIEWS ---------- */
+var app = document.getElementById("app");
+var listScroll = 0;
+var ICON = {
+  back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  fwd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  out:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v10M19 5L6 18"/></svg>',
+  check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+
+function listView(){
+  var nx = nextLesson();
+  var h = '<h1 class="page-title">Ollie — Training plan</h1>';
+  STAGES.forEach(function(s){
+    h += '<h2 class="stage">' + esc(s.name) + '</h2><ul class="rows">';
+    s.lessons.forEach(function(l){
+      var n = count(l), tot = keysOf(l).length;
+      var cls = "row" + (tot && n===tot ? " done" : "") + (nx && nx.id===l.id ? " next" : "");
+      h += '<li><a class="' + cls + '" href="#' + l.id + '">' +
+           (nx && nx.id===l.id ? '<span class="dot" aria-label="Work on this next"></span>' : '') +
+           '<span class="t">' + esc(l.title) + '</span>' +
+           (tot ? '<span class="p">' + n + '/' + tot + '</span>' : '') + '</a></li>';
+    });
+    h += '</ul>';
+  });
+  return h;
+}
+
+function clipsView(l){
+  var links = MODE === "links";
+  var h = '<div class="clips' + (links ? ' links' : '') + '">';
+  l.cl.forEach(function(c, i){
+    var on = !!done[c.key];
+    h += '<div class="cl' + (on ? ' watched' : '') + '"><div class="clrow">' +
+         '<button type="button" class="ck" aria-pressed="' + on + '" data-key="' + c.key + '" aria-label="Watched: ' + esc(c.label) + '"><span class="box">' + ICON.check + '</span></button>';
+    if (links && c.yt) h += '<a class="cname" href="' + ytUrl(c) + '" target="_blank" rel="noopener" data-open="' + i + '">' + esc(c.label) + ICON.out + '</a>';
+    else h += '<button type="button" class="cname" data-clip="' + i + '">' + esc(c.label) + '</button>';
+    h += '<span class="at">' + clock(c.e - c.s + (MODE === "local" ? 0 : c.pre)) + '</span></div><ol class="ol">';
+    c.o.forEach(function(x){
+      var inner = '<span class="ot">' + shown(c, x[0]) + '</span><span>' + esc(x[1]) + '</span>';
+      if (links && c.yt) h += '<li><a class="oi" href="' + ytUrl(c, x[0]) + '" target="_blank" rel="noopener">' + inner + '</a></li>';
+      else h += '<li><button type="button" class="oi" data-clip="' + i + '" data-t="' + x[0] + '">' + inner + '</button></li>';
+    });
+    h += '</ol></div>';
+  });
+  return h + '</div>';
+}
+
+function lessonView(l){
+  var i = FLAT.indexOf(l), prev = FLAT[i-1], next = FLAT[i+1];
+  var h = '<nav class="bar"><a href="#" id="back">' + ICON.back + 'All lessons</a><span>' +
+          '<a ' + (prev ? 'href="#' + prev.id + '"' : 'aria-disabled="true"') + ' aria-label="Previous lesson">' + ICON.back + '</a>' +
+          '<a ' + (next ? 'href="#' + next.id + '"' : 'aria-disabled="true"') + ' aria-label="Next lesson">' + ICON.fwd + '</a></span></nav>';
+  h += '<p class="where">' + esc(l.stage) + '</p><h1 class="lesson-title">' + esc(l.title) + '</h1>';
+  if (l.cl.length) h += (MODE !== "links" ? '<div id="slot" class="stick"></div>' : '') + clipsView(l);
+  if (l.need) { h += '<h2 class="label">You need</h2><ul class="plain">'; l.need.forEach(function(x){ h += '<li>' + esc(x) + '</li>'; }); h += '</ul>'; }
+  if (l.steps) { h += '<h2 class="label">Steps</h2><ol class="steps">'; l.steps.forEach(function(x){ h += '<li><span>' + esc(x) + '</span></li>'; }); h += '</ol>'; }
+  if (l.ifs) { h += '<h2 class="label">If</h2><dl class="ifs">'; l.ifs.forEach(function(x){ h += '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }); h += '</dl>'; }
+  if (l.levels) {
+    h += '<h2 class="label">' + esc(l.check || "Check off as he gets it") + '</h2>';
+    var first = -1; l.levels.forEach(function(_,k){ if (first<0 && !done[l.id+"-"+k]) first = k; });
+    l.levels.forEach(function(x,k){
+      var on = !!done[l.id+"-"+k];
+      h += '<button type="button" class="lv' + (k===first ? ' now' : '') + '" aria-pressed="' + on + '" data-key="' + l.id + '-' + k + '">' +
+           '<span class="box">' + ICON.check + '</span><span class="tx">' + esc(x) + '</span></button>';
+    });
+  }
+  if (next) h += '<a class="onward" href="#' + next.id + '">Next: ' + esc(next.title) + '</a>';
+  return h;
+}
+
+function render(keepScroll){
+  var id = (location.hash || "").replace(/^#/, "");
+  var l = byId(id);
+  var y = window.scrollY;
+  try { V.pause(); } catch (e) {}
+  dropYT();
+  if (ticker) { clearInterval(ticker); ticker = null; }
+  var same = l && l === current;
+  current = l;
+  if (l) {
+    if (!same) { active = 0; for (var k=0;k<l.cl.length;k++) if (!done[l.cl[k].key]) { active = k; break; } }
+    app.innerHTML = lessonView(l);
+    if (l.cl.length) { markActive(); mountPlayer(); }
+  } else {
+    app.innerHTML = listView();
+  }
+  if (keepScroll) window.scrollTo(0, y);
+  else if (l) window.scrollTo(0, 0);
+  else window.scrollTo(0, listScroll);
+}
+
+app.addEventListener("click", function(e){
+  var t = e.target, b;
+  if ((b = t.closest("[data-key]"))) { setDone(b.getAttribute("data-key"), !done[b.getAttribute("data-key")]); return; }
+  if ((b = t.closest(".oi[data-t]"))) { seekTo(Number(b.getAttribute("data-clip")), Number(b.getAttribute("data-t"))); return; }
+  if ((b = t.closest(".cname[data-clip]"))) { playClip(Number(b.getAttribute("data-clip")), null); return; }
+  if (t.closest(".row")) listScroll = window.scrollY;
+});
+window.addEventListener("hashchange", function(){ render(false); });
+document.addEventListener("keydown", function(e){
+  if (!current || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  var i = FLAT.indexOf(current);
+  if (e.key === "ArrowRight" && FLAT[i+1]) location.hash = FLAT[i+1].id;
+  else if (e.key === "ArrowLeft" && FLAT[i-1]) location.hash = FLAT[i-1].id;
+  else if (e.key === "Escape") location.hash = "";
+});
+render(false);
+</script>
+</body>
+</html>
