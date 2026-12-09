@@ -19,18 +19,20 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://lushin-inc.github.io/ollie/og.jpg">
 <style>
-/* Design plan: remove until only the work is left. System type (San Francisco on Apple devices), two greys and one copper accent
-   that appears only on what is current: the next lesson, the line that is playing, the way back. Surfaces instead of borders. */
+/* Design plan: remove until only the work is left. System type (San Francisco on Apple devices). Colours come from Ollie's photo:
+   its cream background, the browns of his coat, and one rust accent that appears only on what is current: the next lesson,
+   the line that is playing, the way back. Light by default; a small icon switches to a warm dark. Surfaces instead of borders. */
 :root{
-  --bg:#F5F5F7; --card:#FFFFFF; --text:#1D1D1F; --muted:#6E6E73; --faint:#AEAEB2;
-  --line:rgba(60,60,67,.14); --fill:rgba(118,118,128,.12); --thumb:#FFFFFF; --accent:#B4531F;
-  --navh:0px; color-scheme:light;
+  --bg:#FDF1DE; --card:#FFFAF1; --text:#2B1D16; --muted:#8A6A4F; --faint:#CDB79E;
+  --line:rgba(96,62,32,.15); --fill:rgba(150,108,66,.14); --thumb:#FFFCF6; --accent:#A9541C;
+  --navh:48px; color-scheme:light;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--bg:#000000;--card:#1C1C1E;--text:#F5F5F7;--muted:#98989D;--faint:#636366;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.24);--thumb:#636366;--accent:#F0A070;color-scheme:dark}
+:root[data-ollie="dark"]{
+  --bg:#17110D; --card:#251B15; --text:#F8EEE1; --muted:#B7A08B; --faint:#715D4C;
+  --line:rgba(255,232,206,.14); --fill:rgba(255,232,206,.11); --thumb:#57443A; --accent:#F0A070;
+  color-scheme:dark;
 }
-:root[data-theme="dark"]{--bg:#000000;--card:#1C1C1E;--text:#F5F5F7;--muted:#98989D;--faint:#636366;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.24);--thumb:#636366;--accent:#F0A070;color-scheme:dark}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -44,14 +46,17 @@ a{color:inherit;text-decoration:none}
 /* the way back */
 .top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 .topin{max-width:680px;margin:0 auto;padding:0 20px 0 12px;height:48px;display:flex;align-items:center;justify-content:space-between}
-.donebtn{display:inline-flex;align-items:center;gap:8px;height:44px;font-size:17px}
+.back[hidden] + .donebtn,.topin > :only-child{margin-left:auto}
+.donebtn{display:inline-flex;align-items:center;gap:8px;height:44px;font-size:17px;margin-left:auto}
+.themebtn{width:44px;height:44px;display:grid;place-items:center;margin-left:auto;margin-right:-10px}
+.themebtn svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .donebtn[aria-pressed="true"]{color:var(--muted)}
 .back{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 8px 0 0;font-size:17px;color:var(--accent)}
 .back svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* titles */
 .big{margin:0;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.022em;text-wrap:balance}
-.hero{position:relative;aspect-ratio:3/2;margin-top:20px;border-radius:22px;overflow:hidden;background:#FBE8CC}
+.hero{position:relative;aspect-ratio:3/2;margin-top:4px;border-radius:22px;overflow:hidden;background:#FBE8CC}
 .hero img{width:100%;height:100%;display:block;object-fit:cover;object-position:right center}
 .hero .big{position:absolute;left:24px;top:50%;transform:translateY(-50%);color:#2B1D16;font-size:clamp(34px,10vw,56px)}
 .inner .big{padding-top:10px}
@@ -68,6 +73,8 @@ a{color:inherit;text-decoration:none}
 .tile:active,.next:active{transform:scale(.975)}
 .tile .bt{font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
 .tile .bm{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.aside{margin:14px 6px 0;text-align:right;font-size:13px}
+.aside a{color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--faint)}
 .ring{width:22px;height:22px;flex:none}
 .ring .tr{fill:none;stroke:var(--fill);stroke-width:2.6}
 .ring .pr{fill:none;stroke:var(--text);stroke-width:2.6;stroke-linecap:round}
@@ -148,9 +155,10 @@ a{color:inherit;text-decoration:none}
 </style>
 </head>
 <body>
-<div class="top" id="top" hidden><div class="topin">
-  <a class="back" id="back" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="backlab"></span></a>
+<div class="top" id="top"><div class="topin">
+  <a class="back" id="back" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="backlab"></span></a>
   <button type="button" class="donebtn" id="donebtn" aria-pressed="false" hidden><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Done</span></button>
+  <button type="button" class="themebtn" id="themebtn" aria-label="Switch to dark"><svg id="themesvg" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
 </div></div>
 <div class="wrap" id="app"></div>
 
@@ -276,6 +284,9 @@ STAGES.forEach(function(s, si){
   });
 });
 function byId(id){ for (var i=0;i<FLAT.length;i++) if (FLAT[i].id===id) return FLAT[i]; return null; }
+/* Gear is a shopping list, not a lesson: it sits behind a small link on the home screen and stays out of the lists and the Next pointer. */
+(function(){ var g = byId("gear"); if (g) g.aside = true; })();
+function lessonsOf(s){ return s.lessons.filter(function(l){ return !l.aside; }); }
 function stageById(id){ for (var i=0;i<STAGES.length;i++) if (STAGES[i].sec.id===id) return STAGES[i]; return null; }
 function keysOf(l){ return l.cl.map(function(c){ return c.key; }).concat((l.levels||[]).map(function(_,i){ return l.id+"-"+i; })); }
 function count(l){ return keysOf(l).filter(function(k){ return done[k]; }).length; }
@@ -284,7 +295,7 @@ function flagged(l){ return !!done["d-" + l.id]; }
 function lessonDone(l){ var tot = keysOf(l).length; return flagged(l) || (tot > 0 && count(l) === tot); }
 function nextLesson(){
   /* The daily routines never finish in a day, so the pointer starts at Gear. */
-  for (var i=0;i<FLAT.length;i++){ var l=FLAT[i]; if (l.stage===STAGES[0]) continue; if (!lessonDone(l)) return l; }
+  for (var i=0;i<FLAT.length;i++){ var l=FLAT[i]; if (l.stage===STAGES[0] || l.aside) continue; if (!lessonDone(l)) return l; }
   return null;
 }
 
@@ -335,6 +346,7 @@ function refreshChecks(){
 function paintDone(){
   var b = document.getElementById("donebtn"); if (!b) return;
   b.hidden = !current;
+  document.getElementById("themebtn").hidden = !!current;
   if (current) b.setAttribute("aria-pressed", flagged(current));
 }
 
@@ -470,10 +482,25 @@ function mountPlayer(){
 var app = document.getElementById("app");
 function $(id){ return document.getElementById(id); }
 function setNav(backTo, label){
-  $("top").hidden = backTo == null;
+  $("back").hidden = backTo == null;
   if (backTo != null) { $("back").setAttribute("href", "#" + backTo); $("backlab").textContent = label; }
-  document.documentElement.style.setProperty("--navh", ($("top").hidden ? 0 : $("top").offsetHeight) + "px");
+  document.documentElement.style.setProperty("--navh", $("top").offsetHeight + "px");
 }
+
+/* light by default; the small icon at the top right switches to dark and remembers the choice */
+var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>';
+var MOON = '<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>';
+function setTheme(dark, save){
+  if (dark) document.documentElement.setAttribute("data-ollie", "dark"); else document.documentElement.removeAttribute("data-ollie");
+  $("themesvg").innerHTML = dark ? SUN : MOON;
+  $("themebtn").setAttribute("aria-label", dark ? "Switch to light" : "Switch to dark");
+  if (save) { try { localStorage.setItem("ollie-theme", dark ? "dark" : "light"); } catch (e) {} }
+}
+(function(){
+  var saved = null; try { saved = localStorage.getItem("ollie-theme"); } catch (e) {}
+  setTheme(saved === "dark", false);
+  $("themebtn").addEventListener("click", function(){ setTheme(document.documentElement.getAttribute("data-ollie") !== "dark", true); });
+})();
 $("donebtn").addEventListener("click", function(){
   if (!current) return;
   var on = !flagged(current);
@@ -507,12 +534,12 @@ function homeView(){
   h += '<div class="grid">';
   STAGES.forEach(function(s){
     var n = 0, tot = 0;
-    s.lessons.forEach(function(l){ var t = keysOf(l).length || 1; n += lessonDone(l) ? t : count(l); tot += t; });
+    lessonsOf(s).forEach(function(l){ var t = keysOf(l).length || 1; n += lessonDone(l) ? t : count(l); tot += t; });
     h += '<a class="tile" href="#' + s.sec.id + '">' +
          '<span class="bt">' + esc(s.sec.tile) + '</span>' +
-         '<span class="bm"><span>' + plural(s.lessons.length, "lesson") + '</span>' + ring(n, tot) + '</span></a>';
+         '<span class="bm"><span>' + plural(lessonsOf(s).length, "lesson") + '</span>' + ring(n, tot) + '</span></a>';
   });
-  return h + '</div></div>';
+  return h + '</div><p class="aside"><a href="#gear">Gear</a></p></div>';
 }
 
 function minutes(l){
@@ -523,7 +550,7 @@ function sectionView(s){
   setNav("", "Ollie");
   var nx = nextLesson();
   var h = '<div class="inner"><h1 class="big">' + esc(s.sec.tile) + '</h1><ol class="list">';
-  s.lessons.forEach(function(l, i){
+  lessonsOf(s).forEach(function(l, i){
     var tot = keysOf(l).length || 1, n = lessonDone(l) ? tot : count(l), m = minutes(l);
     h += '<li><a class="rrow' + (n === tot ? ' done' : '') + (nx && nx.id === l.id ? ' up' : '') + '" href="#' + l.id + '">' +
          '<span class="rnum">' + (i + 1) + '</span><span class="rtxt"><span class="rname">' + esc(l.title) + '</span>' +
@@ -574,8 +601,9 @@ function setTab(name){
   if (tab === "outline") follow();
 }
 function lessonView(l){
-  setNav(l.stage.sec.id, l.stage.sec.tile);
-  var i = FLAT.indexOf(l), next = FLAT[i+1];
+  if (l.aside) setNav("", "Ollie"); else setNav(l.stage.sec.id, l.stage.sec.tile);
+  var next = null;
+  for (var j = FLAT.indexOf(l) + 1; j < FLAT.length; j++) if (!FLAT[j].aside) { next = FLAT[j]; break; }
   var h = '<div class="inner lesson"><h1 class="big">' + esc(l.title) + '</h1>';
   if (l.cl.length) {
     h += '<div class="player">' + (MODE !== "links" ? '<div id="slot"></div>' : '') +
@@ -614,7 +642,7 @@ app.addEventListener("click", function(e){
   if ((b = t.closest(".cname[data-clip]"))) { playClip(Number(b.getAttribute("data-clip")), null); return; }
 });
 window.addEventListener("hashchange", render);
-window.addEventListener("resize", function(){ document.documentElement.style.setProperty("--navh", ($("top").hidden ? 0 : $("top").offsetHeight) + "px"); });
+window.addEventListener("resize", function(){ document.documentElement.style.setProperty("--navh", $("top").offsetHeight + "px"); });
 render();
 </script>
 </body>
